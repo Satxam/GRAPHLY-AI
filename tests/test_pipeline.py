@@ -175,3 +175,48 @@ def test_filters_apply_and_validate(df):
     assert any("not found" in e for e in validate(bad, df))
     num = ChartSpec(chart="bar", x="Region", y="Units", filters=[{"column": "Units", "op": ">", "value": 150}])
     assert execute(num, df)["Units"].sum() == df[df.Units > 150].groupby("Region").Units.sum().sum()
+
+
+class _RateLimited(Exception):
+    status_code = 429
+
+
+def test_llm_falls_back_across_keys(monkeypatch):
+    for k in list(__import__("os").environ):
+        if k.startswith(("GROQ_API_KEY", "NVIDIA_API_KEY", "DEEPSEEK_API_KEY", "GRAPHLY_")):
+            monkeypatch.delenv(k)
+    calls = []
+
+    def fake(self, messages, json_mode):
+        calls.append((self.key, self.model))
+        if self.key == "k1":
+            raise _RateLimited()
+        return "ok"
+
+    monkeypatch.setattr(llm.Backend, "complete", fake)
+    chat, label = llm.configure({"GROQ_API_KEY": "k1", "GROQ_API_KEY_2": "k2"})
+    assert "2 keys" in label
+    assert chat([]) == "ok"
+    assert calls == [("k1", "openai/gpt-oss-120b"), ("k2", "openai/gpt-oss-120b")]
+    calls.clear()
+    assert chat([]) == "ok" and calls == [("k2", "openai/gpt-oss-120b")]
+
+
+def test_llm_reports_when_all_fail(monkeypatch):
+    def fake(self, messages, json_mode):
+        raise _RateLimited()
+
+    monkeypatch.setattr(llm.Backend, "complete", fake)
+    chat, _ = llm.configure({"GROQ_API_KEY": "k1"})
+    with pytest.raises(llm.AllProvidersFailed):
+        chat([])
+
+
+def test_llm_does_not_hide_programming_errors(monkeypatch):
+    def fake(self, messages, json_mode):
+        raise ValueError("bad request shape")
+
+    monkeypatch.setattr(llm.Backend, "complete", fake)
+    chat, _ = llm.configure({"GROQ_API_KEY": "k1", "GROQ_API_KEY_2": "k2"})
+    with pytest.raises(ValueError):
+        chat([])

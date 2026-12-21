@@ -67,12 +67,9 @@ st.markdown(
 
 
 def friendly(e: Exception) -> str:
-    s = str(e)
-    if "rate" in s.lower() and "limit" in s.lower():
-        return "The model's free quota is used up for now. Try again later, or switch provider with GRAPHLY_PROVIDER."
-    if "401" in s or "invalid api key" in s.lower():
-        return "The API key was rejected. Check the key in .streamlit/secrets.toml."
-    return f"The model request failed: {s[:300]}"
+    if isinstance(e, llm.AllProvidersFailed):
+        return "Every configured model key is busy or out of quota right now. Please try again in a few minutes."
+    return f"The model request failed: {str(e)[:300]}"
 
 
 @st.cache_data(show_spinner="Reading tables from the file…")

@@ -25,7 +25,7 @@ file ─► extract real tables ─► profile columns ─► LLM proposes a Cha
 | Execution | `graphly/executor.py` | All aggregation done by pandas: deterministic and testable |
 | Findings | `graphly/insights.py` | "North is highest at 90.5k, 26% of the total" is computed by code, not written by the model |
 | Export | `graphly/export.py` | Native, editable PowerPoint and Excel charts in the app's palette; multi-slide decks |
-| Models | `graphly/llm.py` | Groq by default; NVIDIA Nemotron, DeepSeek or any OpenAI-compatible API by setting |
+| Models | `graphly/llm.py` | Groq by default, with automatic fallback across several keys, models and providers (NVIDIA Nemotron, DeepSeek, any OpenAI-compatible API) |
 
 ## Features
 
@@ -75,11 +75,14 @@ Put your key in `.streamlit/secrets.toml` (git-ignored):
 
 ```toml
 GROQ_API_KEY = "gsk_..."
-# Optional: use another provider
-# GRAPHLY_PROVIDER = "nvidia"      # or "deepseek", "openai_compatible"
-# NVIDIA_API_KEY = "..."
-# GRAPHLY_MODEL = "..."            # override the provider's default model
+GROQ_API_KEY_2 = "gsk_..."      # optional extra keys, used when one hits its limit
+# NVIDIA_API_KEY = "..."         # optional other providers, used after all Groq keys
+# DEEPSEEK_API_KEY = "..."
+# GRAPHLY_PROVIDER = "nvidia"    # change which provider is tried first
+# GRAPHLY_MODEL = "..."          # override the first provider's model
 ```
+
+If a key is rate-limited, rejected or unreachable, Graphly moves on to the next key, then to the smaller `gpt-oss-20b`, then to any other provider with a key. The user only sees an error if every option fails.
 
 Without a key, the app still loads files, suggests charts and exports them.
 
