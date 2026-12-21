@@ -25,11 +25,13 @@ st.markdown(
     """
 <style>
   :root { --g-accent:#1f5fbf; --g-text:#191919; --g-muted:#666666; --g-line:#e6e6e6; }
-  .block-container { padding-top: 1.25rem; padding-bottom: 3rem; max-width: 1200px; }
+  .block-container { padding-top: 4.5rem; padding-bottom: 3rem; max-width: 1200px; }
   .g-bar { display:flex; align-items:center; justify-content:space-between; gap:1rem;
            padding: .25rem 0 1rem; border-bottom:1px solid var(--g-line); margin-bottom:1.25rem; flex-wrap:wrap; }
-  .g-mark { font-weight:700; font-size:1.35rem; letter-spacing:-.01em; color:var(--g-text); }
+  .g-mark { display:flex; align-items:center; gap:.6rem; font-weight:700; font-size:1.35rem;
+            letter-spacing:-.01em; color:var(--g-text); }
   .g-mark span { color:var(--g-accent); }
+  .g-mark svg { width:2rem; height:2rem; flex:none; }
   .g-status { font-size:.85rem; color:var(--g-muted); }
   .g-status b { font-weight:600; color:var(--g-text); }
   .g-hero h1 { font-size:clamp(1.8rem, 4vw, 2.6rem); line-height:1.15; letter-spacing:-.02em;
@@ -59,9 +61,11 @@ def get_chat():
 
 
 chat, model_label = get_chat()
-status = f"Model: <b>{model_label}</b>" if chat else f"Questions off: {model_label}"
+status = f"Model: <b>{model_label.split(' · ', 2)[1]}</b>" if chat else f"Questions off: {model_label}"
+MARK = (ROOT / "docs" / "logo-mark.svg").read_text(encoding="utf-8")
 st.markdown(
-    f'<div class="g-bar"><div class="g-mark">Graph<span>ly</span></div><div class="g-status">{status}</div></div>',
+    f'<div class="g-bar"><div class="g-mark">{MARK}<div>Graph<span>ly</span></div></div>'
+    f'<div class="g-status">{status}</div></div>',
     unsafe_allow_html=True,
 )
 
