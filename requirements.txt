@@ -1,10 +1,10 @@
-streamlit
-langchain
+-r requirements-core.txt
+# Questions about PDF text (optional, large download)
 langchain-community
 langchain-text-splitters
 faiss-cpu
 sentence-transformers
-pypdf
-pandas
-groq
-python-dotenv
+# Development
+pytest
+ruff
+fpdf2
