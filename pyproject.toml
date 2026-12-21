@@ -10,3 +10,4 @@ select = ["F", "E", "W", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
