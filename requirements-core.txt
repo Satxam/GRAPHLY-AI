@@ -1,0 +1,11 @@
+# Charts, exports and the LLM planner
+streamlit>=1.40
+pandas>=2.1
+openpyxl
+xlsxwriter
+pdfplumber
+pydantic>=2
+plotly>=5
+python-pptx
+groq
+openai
