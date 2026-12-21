@@ -1,4 +1,9 @@
-# Graphly
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo.svg" alt="Graphly" height="64">
+  </picture>
+</p>
 
 [![tests](https://github.com/Satxam/GRAPHLY-AI/actions/workflows/tests.yml/badge.svg)](https://github.com/Satxam/GRAPHLY-AI/actions/workflows/tests.yml)
 
@@ -10,11 +15,7 @@ The first version used RAG. It split PDFs into text chunks, retrieved a few, and
 
 The lesson: **an LLM should decide *what* to chart, never compute or draw it.**
 
-```
-file ─► extract real tables ─► profile columns ─► LLM proposes a ChartSpec (JSON)
-     ─► validator ─(errors fed back, up to 2 repairs)─► pandas computes ─► Plotly / PPTX / XLSX
-                                                              └─► findings computed by code
-```
+<img src="docs/architecture.svg" alt="Graphly pipeline: your file, extract tables, profile columns, LLM planner (or refuse when data is missing), validator with a repair loop back to the planner, compute with pandas, key findings, outputs" width="100%">
 
 | Step | Module | What it guarantees |
 |---|---|---|
